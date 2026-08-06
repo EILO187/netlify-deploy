@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>周六值班报名</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;background:linear-gradient(135deg,#e8f4fd 0%,#f0f0ff 100%);min-height:100vh;padding:20px}
+.container{max-width:960px;margin:0 auto}
+.header{background:#fff;border-radius:16px;padding:24px 32px;margin-bottom:20px;box-shadow:0 2px 12px rgba(0,0,0,.06);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.header h1{font-size:24px;color:#1a1a2e;font-weight:700}
+.month-switcher{display:flex;align-items:center;gap:10px}
+.month-switcher button{width:34px;height:34px;border-radius:8px;border:1.5px solid #e0e0e0;background:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s;color:#555}
+.month-switcher button:hover:not(:disabled){border-color:#4a6cf7;color:#4a6cf7;background:#f5f8ff}
+.month-switcher button:disabled{opacity:.3;cursor:not-allowed}
+.month-switcher .month-label{font-size:17px;font-weight:700;color:#4a6cf7;min-width:100px;text-align:center}
+.month-switcher .btn-today{width:auto;padding:0 12px;font-size:12px;color:#4a6cf7;border-color:#4a6cf7}
+.month-switcher .btn-today.hidden{display:none}
+.user-bar{background:#fff;border-radius:12px;padding:16px 24px;margin-bottom:20px;box-shadow:0 2px 12px rgba(0,0,0,.06);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.avatar-small{width:32px;height:32px;border-radius:50%;background:#4a6cf7;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;overflow:hidden}
+.avatar-small img{width:100%;height:100%;object-fit:cover}
+.avatar-small.admin-avatar{background:linear-gradient(135deg,#e65100,#ff8f00)}
+.badge-role{padding:3px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.badge-role.admin{background:#fff3e0;color:#e65100}
+.badge-role.user{background:#e8f5e9;color:#2e7d32}
+.btn-logout{margin-left:auto;padding:6px 14px;background:#f0f0f0;color:#666;border:none;border-radius:6px;font-size:12px;cursor:pointer}
+.platform-status{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.platform-status.open{background:#e8f5e9;color:#2e7d32}
+.platform-status.closed{background:#fce4ec;color:#c62828}
+.stats-bar{background:#fff;border-radius:12px;padding:16px 24px;margin-bottom:20px;box-shadow:0 2px 12px rgba(0,0,0,.06);display:flex;gap:24px;flex-wrap:wrap}
+.stat-item{display:flex;align-items:center;gap:8px}
+.stat-dot{width:10px;height:10px;border-radius:50%}
+.stat-dot.c1{background:#4a6cf7}.stat-dot.c2{background:#764ba2}.stat-dot.c3{background:#66bb6a}
+.stat-item span{font-size:13px;color:#555}.stat-item strong{color:#1a1a2e}
+.duty-card{background:#fff;border-radius:16px;padding:24px;margin-bottom:16px;box-shadow:0 2px 12px rgba(0,0,0,.06);transition:transform .2s,box-shadow .2s}
+.duty-card:hover{transform:translateY(-2px);box-shadow:0 4px 20px rgba(0,0,0,.1)}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid #f0f4ff;flex-wrap:wrap;gap:8px}
+.date-title{font-size:18px;font-weight:700;color:#1a1a2e}
+.date-title .weekday{color:#4a6cf7;margin-left:8px;font-size:14px;font-weight:500}
+.today-mark{background:#4a6cf7;color:#fff;padding:2px 8px;border-radius:4px;font-size:11px;margin-left:8px}
+.status-badge{padding:4px 12px;border-radius:20px;font-size:12px;font-weight:500}
+.status-badge.available{background:#e8f5e9;color:#2e7d32}
+.status-badge.full{background:#fce4ec;color:#c62828}
+.status-badge.past{background:#f5f5f5;color:#999}
+.slot-adjuster{display:none;align-items:center;gap:6px;background:#f8f9fd;padding:4px 10px;border-radius:8px;margin-left:8px}
+.slot-adjuster.show{display:flex}
+.slot-adjuster button{width:26px;height:26px;border-radius:50%;border:1.5px solid #ddd;background:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.slot-adjuster button:hover{border-color:#4a6cf7;color:#4a6cf7}
+.slot-adjuster span{font-size:13px;color:#555;min-width:50px;text-align:center;font-weight:500}
+.slots-grid{display:flex;flex-wrap:wrap;gap:16px;padding:8px 0}
+.slot-item{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;transition:transform .2s;width:80px;position:relative}
+.slot-item:hover{transform:scale(1.05)}
+.slot-item.disabled{cursor:default;opacity:.5}.slot-item.disabled:hover{transform:none}
+.slot-item.saving{opacity:.6}
+.slot-item .avatar{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;transition:all .3s;position:relative}
+.slot-item .avatar.empty{background:#f5f7ff;border:2.5px dashed #c5d0f7;color:#a0b0e8}
+.slot-item .avatar.empty:hover{background:#eaf0ff;border-color:#4a6cf7;color:#4a6cf7}
+.slot-item .avatar.filled{color:#fff;border:3px solid #e8e0ff;font-size:18px;font-weight:600}
+.slot-item .avatar.filled.self{border-color:#b3d4ff}
+.slot-item .avatar.past-empty{background:#f9f9f9;border:2px dashed #e0e0e0;color:#ccc}
+.slot-item .name{font-size:11px;color:#666;text-align:center;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot-item .name.empty-name{color:#aaa}
+.slot-item .name.self-name{color:#4a6cf7;font-weight:600}
+.slot-item .saving-badge{position:absolute;top:-8px;right:-8px;background:#ff9800;color:#fff;border-radius:50%;width:18px;height:18px;font-size:10px;display:flex;align-items:center;justify-content:center;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.cancel-mark{position:absolute;top:-4px;right:-4px;width:20px;height:20px;background:#ff4757;color:#fff;border-radius:50%;font-size:12px;display:none;align-items:center;justify-content:center;border:2px solid #fff;font-weight:bold}
+.slot-item:hover .cancel-mark.can-cancel{display:flex}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-120px);background:#333;color:#fff;padding:12px 24px;border-radius:8px;font-size:14px;z-index:1000;transition:transform .3s ease;box-shadow:0 4px 12px rgba(0,0,0,.15);max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.success{background:#2e7d32}.toast.error{background:#c62828}.toast.warning{background:#e65100}.toast.info{background:#1565c0}
+.login-page{background:#fff;border-radius:16px;padding:40px;max-width:420px;margin:60px auto;box-shadow:0 4px 24px rgba(0,0,0,.08);text-align:center}
+.login-page h2{font-size:22px;color:#1a1a2e;margin-bottom:8px}
+.login-page .subtitle{color:#888;font-size:14px;margin-bottom:32px}
+.login-page .btn-feishu{display:block;width:100%;padding:14px;background:#3370ff;color:#fff;border:none;border-radius:10px;font-size:16px;cursor:pointer;margin-bottom:16px;transition:background .2s;font-weight:600}
+.login-page .btn-feishu:hover{background:#2860e0}
+.login-page .divider{display:flex;align-items:center;margin:20px 0;color:#ccc;font-size:12px}
+.login-page .divider::before,.login-page .divider::after{content:'';flex:1;border-top:1px solid #eee}
+.login-page .divider span{padding:0 16px}
+.login-page .pwd-login{display:flex;flex-direction:column;gap:10px}
+.login-page .pwd-login input{width:100%;padding:10px 14px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:14px;outline:none}
+.login-page .pwd-login input:focus{border-color:#4a6cf7}
+.login-page .pwd-login button{width:100%;padding:10px;background:#4a6cf7;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer}
+.login-page .pwd-login button:hover{background:#3a5ce5}
+.manager-panel{background:#fff;border-radius:12px;padding:20px 24px;margin-bottom:20px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.manager-panel h3{font-size:16px;color:#1a1a2e;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.manager-panel .panel-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.manager-panel .panel-row:last-child{margin-bottom:0}
+.manager-panel input[type="text"],.manager-panel input[type="date"],.manager-panel input[type="number"],.manager-panel input[type="datetime-local"]{padding:8px 12px;border:1.5px solid #e0e0e0;border-radius:6px;font-size:13px;outline:none}
+.manager-panel input:focus{border-color:#4a6cf7}
+.manager-panel .btn-sm{padding:6px 14px;border-radius:6px;font-size:12px;cursor:pointer;border:none;font-weight:500}
+.manager-panel .btn-sm.primary{background:#4a6cf7;color:#fff}
+.manager-panel .btn-sm.primary:hover{background:#3a5ce5}
+.manager-panel .btn-sm.danger{background:#ff4757;color:#fff}
+.manager-panel .btn-sm.danger:hover{background:#e0404a}
+.manager-panel .btn-sm.outline{background:#fff;color:#4a6cf7;border:1.5px solid #4a6cf7}
+.manager-panel .btn-sm.outline:hover{background:#f5f8ff}
+.manager-panel label{font-size:13px;color:#555;white-space:nowrap}
+.footer-note{text-align:center;padding:20px;color:#999;font-size:12px;line-height:1.8}
+.loading-box{text-align:center;padding:50px;color:#888}
+.spinner{width:32px;height:32px;border:3px solid #e8ecf4;border-top-color:#4a6cf7;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.color-0{background:linear-gradient(135deg,#667eea,#764ba2)!important}
+.color-1{background:linear-gradient(135deg,#f093fb,#f5576c)!important}
+.color-2{background:linear-gradient(135deg,#4facfe,#00f2fe)!important}
+.color-3{background:linear-gradient(135deg,#43e97b,#38f9d7)!important}
+.color-4{background:linear-gradient(135deg,#fa709a,#fee140)!important}
+.color-5{background:linear-gradient(135deg,#a18cd1,#fbc2eb)!important}
+.color-6{background:linear-gradient(135deg,#fccb90,#d57eeb)!important}
+.color-7{background:linear-gradient(135deg,#e0c3fc,#8ec5fc)!important}
+@media(max-width:600px){body{padding:12px}.header{flex-direction:column;gap:12px;text-align:center;padding:20px}.header h1{font-size:20px}.slots-grid{gap:12px;justify-content:center}.slot-item{width:68px}.slot-item .avatar{width:48px;height:48px;font-size:16px}.login-page{margin:20px;padding:24px}.manager-panel .panel-row{flex-direction:column;align-items:stretch}}
+</style>
+</head>
+<body>
+<div class="container" id="appContainer"></div>
+<div class="toast" id="toast"></div>
+<script>
+// ====== 全局状态 ======
+const API = '/api';
+let USER = null;
+let YEAR = new Date().getFullYear();
+let MONTH = new Date().getMonth() + 1;
+let DUTY_DATA = null;
+let DATES = [];
+let LOADING = false;
+let PLATFORM_OPEN = true;
+let PLATFORM_START = '';
+let PLATFORM_END = '';
+let PENDING_OPS = {};
+
+// ====== 工具函数 ======
+async function api(method, path, body) {
+    const opts = { method, headers: { 'Content-Type': 'application/json' }, credentials: 'include' };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(API + path, opts);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || '请求失败');
+    return data;
+}
+
+function toast(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast show ' + type;
+    clearTimeout(t._timeout);
+    t._timeout = setTimeout(() => { t.className = 'toast'; }, 3000);
+}
+
+function colorCls(s) {
+    let h = 0;
+    for (let i = 0; i < (s || '').length; i++) h = s.charCodeAt(i) + ((h << 5) - h);
+    return 'color-' + (Math.abs(h) % 8);
+}
+
+function mStr() { return YEAR + '-' + String(MONTH).padStart(2, '0'); }
+function todayStr() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+function isPast(d) { return d < todayStr(); }
+function isToday(d) { return d === todayStr(); }
+function isCurMonth() { return YEAR === new Date().getFullYear() && MONTH === new Date().getMonth() + 1; }
+function getNextMonth() { const d = new Date(); d.setMonth(d.getMonth() + 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+function getCurMonthStr() { return new Date().getFullYear() + '-' + String(new Date().getMonth() + 1).padStart(2, '0'); }
+
+function canAccessMonth() {
+    if (USER && USER.isAdmin) return true;
+    return mStr() === getCurMonthStr() || mStr() === getNextMonth();
+}
+
+// ====== 登录页面 ======
+function renderLoginPage() {
+    document.getElementById('appContainer').innerHTML = '<div class="login-page">' +
+        '<h2>周六值班报名</h2><p class="subtitle">请使用飞书账号登录</p>' +
+        '<button class="btn-feishu" onclick="feishuLogin()">飞书登录</button>' +
+        '<div class="divider"><span>或</span></div>' +
+        '<div class="pwd-login">' +
+        '<input type="text" id="adminNameInput" placeholder="管理员姓名" maxlength="8">' +
+        '<input type="password" id="adminPwdInput" placeholder="管理员密码" onkeydown="if(event.key===\'Enter\')adminLogin()">' +
+        '<button onclick="adminLogin()">管理员登录</button></div></div>';
+}
+
+function feishuLogin() { window.location.href = API + '/auth/feishu/login'; }
+
+async function adminLogin() {
+    const name = document.getElementById('adminNameInput').value.trim();
+    const pwd = document.getElementById('adminPwdInput').value.trim();
+    if (!name || !pwd) { toast('请填写姓名和密码', 'warning'); return; }
+    try {
+        const data = await api('POST', '/auth/login', { name, password: pwd });
+        USER = data.user;
+        toast('欢迎，管理员 ' + USER.name + '！', 'success');
+        initApp();
+    } catch (e) { toast('登录失败: ' + e.message, 'error'); }
+}
+
+// ====== 主应用渲染 ======
+function renderApp() {
+    const c = document.getElementById('appContainer');
+    let html = '';
+    const prevDisabled = (!USER.isAdmin && mStr() === getCurMonthStr()) ? 'disabled' : '';
+    const nextDisabled = (!USER.isAdmin && mStr() === getNextMonth()) ? 'disabled' : '';
+    html += '<div class="header"><h1>周六值班报名</h1><div class="month-switcher">' +
+        '<button onclick="changeMonth(-1)" ' + prevDisabled + '>‹</button>' +
+        '<span class="month-label" id="monthLabel"></span>' +
+        '<button onclick="changeMonth(1)" ' + nextDisabled + '>›</button>' +
+        '<button class="btn-today hidden" id="btnToday" onclick="goToday()">回本月</button></div></div>';
+
+    const platStatus = PLATFORM_OPEN ? '<span class="platform-status open">平台开放中</span>' : '<span class="platform-status closed">平台已关闭</span>';
+    html += '<div class="user-bar"><div style="display:flex;align-items:center;gap:8px">' +
+        '<div class="avatar-small' + (USER.isAdmin ? ' admin-avatar' : '') + '">' +
+        (USER.avatar_url ? '<img src="' + USER.avatar_url + '" alt="">' : USER.name.charAt(0)) + '</div>' +
+        '<span style="font-weight:600;color:#1a1a2e">' + USER.name + '</span>' +
+        '<span class="badge-role ' + (USER.isAdmin ? 'admin' : 'user') + '">' + (USER.isAdmin ? '管理员' : '普通用户') + '</span></div>' +
+        platStatus + '<button class="btn-logout" onclick="doLogout()">退出</button></div>';
+
+    if (USER.isAdmin) {
+        html += '<div class="manager-panel"><h3>⚙️ 管理面板</h3>' +
+            '<div class="panel-row"><label>平台开放时间：</label>' +
+            '<input type="datetime-local" id="platStart" value="' + (PLATFORM_START || '') + '" style="width:200px"><span>至</span>' +
+            '<input type="datetime-local" id="platEnd" value="' + (PLATFORM_END || '') + '" style="width:200px">' +
+            '<button class="btn-sm primary" onclick="savePlatformTime()">保存</button></div>' +
+            '<div class="panel-row"><label>手动添加日期：</label>' +
+            '<input type="date" id="manualDate" style="width:150px"><label>名额：</label>' +
+            '<input type="number" id="manualSlots" value="6" min="1" max="30" style="width:60px">' +
+            '<button class="btn-sm primary" onclick="manualAddDate()">添加</button>' +
+            '<button class="btn-sm outline" onclick="regenerateMonth()">重新生成本月日期</button>' +
+            '<button class="btn-sm outline" onclick="diagnoseFields()" style="margin-left:4px">🔍 诊断字段</button></div>' +
+            '<div class="panel-row" style="flex-wrap:wrap"><label>当前月份日期：</label>' +
+            '<span id="dateTags" style="font-size:12px;color:#555;display:flex;flex-wrap:wrap;gap:4px"></span></div>' +
+            '<div id="diagnoseResult" style="display:none;margin-top:12px;padding:12px;background:#f8f9fd;border-radius:8px;font-size:12px;max-height:300px;overflow-y:auto"></div></div>';
+    }
+
+    html += '<div class="stats-bar">' +
+        '<div class="stat-item"><div class="stat-dot c1"></div><span>值班日期：<strong id="statDates">0</strong></span></div>' +
+        '<div class="stat-item"><div class="stat-dot c2"></div><span>总名额：<strong id="statTotal">0</strong></span></div>' +
+        '<div class="stat-item"><div class="stat-dot c3"></div><span>剩余：<strong id="statRemaining">0</strong></span></div></div>' +
+        '<div id="dutyList"></div>' +
+        '<div class="footer-note" id="footerNote">' + (USER.isAdmin ? '管理员：可调整名额 · 移除他人 · 管理日期 · 设置平台时间' : '点击空位报名 · 点击自己头像取消') + '</div>';
+
+    c.innerHTML = html;
+    updateMonthDisplay();
+    if (USER) loadData();
+}
+
+function changeMonth(d) {
+    MONTH += d;
+    if (MONTH > 12) { MONTH = 1; YEAR++; }
+    if (MONTH < 1) { MONTH = 12; YEAR--; }
+    if (!canAccessMonth()) {
+        MONTH -= d;
+        if (MONTH > 12) { MONTH = 1; YEAR++; }
+        if (MONTH < 1) { MONTH = 12; YEAR--; }
+        toast('只能查看当前月份和下个月的值班', 'warning');
+        return;
+    }
+    loadData();
+}
+
+function goToday() { YEAR = new Date().getFullYear(); MONTH = new Date().getMonth() + 1; loadData(); }
+
+function updateMonthDisplay() {
+    const el = document.getElementById('monthLabel');
+    if (el) el.textContent = YEAR + '年' + MONTH + '月';
+    const btn = document.getElementById('btnToday');
+    if (btn) btn.classList.toggle('hidden', isCurMonth());
+}
+
+async function loadData() {
+    LOADING = true;
+    updateMonthDisplay();
+    renderDutyList();
+    try {
+        const d = await api('GET', '/duty/' + mStr());
+        DATES = d.dates || [];
+        DUTY_DATA = d.data || {};
+    } catch (e) {
+        if (e.message.includes('权限不足')) { toast('只能查看当前月份和下个月的值班', 'warning'); goToday(); return; }
+        toast('加载失败: ' + e.message, 'error');
+        DATES = [];
+        DUTY_DATA = {};
+    }
+    LOADING = false;
+    renderDutyList();
+}
+
+async function signup(date) {
+    if (!USER) { toast('请先登录', 'warning'); return; }
+    if (!USER.isAdmin && !PLATFORM_OPEN) { toast('当前不在平台开放时间内', 'warning'); return; }
+    if (isPast(date) && !USER.isAdmin) { toast('该日期已过', 'warning'); return; }
+    const d = DUTY_DATA[date];
+    if (!d) return;
+    if (d.signups.length >= d.slots) { toast('名额已满', 'warning'); return; }
+    if (d.signups.some(s => s.name === USER.name)) { toast('你已报名该日期', 'warning'); return; }
+    const pk = date + '_signup';
+    if (PENDING_OPS[pk]) return;
+    PENDING_OPS[pk] = true;
+    d.signups.push({ name: USER.name, record_id: 'pending', time: '刚刚', _pending: true });
+    renderDutyList();
+    toast('报名处理中...', 'info');
+    try {
+        const result = await api('POST', '/signup', { date, name: USER.name });
+        const idx = d.signups.findIndex(s => s._pending && s.name === USER.name);
+        if (idx >= 0) { d.signups[idx].record_id = result.record_id || 'saved'; d.signups[idx]._pending = false; }
+        toast('报名成功！', 'success');
+        silentRefresh();
+    } catch (e) {
+        d.signups = d.signups.filter(s => !(s._pending && s.name === USER.name));
+        toast('报名失败: ' + e.message, 'error');
+    }
+    delete PENDING_OPS[pk];
+    renderDutyList();
+}
+
+async function cancelSelf(date) {
+    if (!USER.isAdmin && !PLATFORM_OPEN) { toast('当前不在平台开放时间内', 'warning'); return; }
+    const d = DUTY_DATA[date];
+    if (!d) return;
+    const myRec = d.signups.find(s => s.name === USER.name);
+    const rid = myRec ? myRec.record_id : '';
+    const pk = date + '_cancel';
+    if (PENDING_OPS[pk]) return;
+    PENDING_OPS[pk] = true;
+    const backup = d.signups.slice();
+    d.signups = d.signups.filter(s => s.name !== USER.name);
+    renderDutyList();
+    toast('取消处理中...', 'info');
+    try {
+        await api('POST', '/cancel', { date, name: USER.name, record_id: rid });
+        toast('已取消', 'success');
+        silentRefresh();
+    } catch (e) {
+        d.signups = backup;
+        toast('取消失败: ' + e.message, 'error');
+    }
+    delete PENDING_OPS[pk];
+    renderDutyList();
+}
+
+async function adminRemove(date, name, recordId) {
+    const pk = date + '_remove_' + name;
+    if (PENDING_OPS[pk]) return;
+    PENDING_OPS[pk] = true;
+    const d = DUTY_DATA[date];
+    if (!d) { delete PENDING_OPS[pk]; return; }
+    const backup = d.signups.slice();
+    d.signups = d.signups.filter(s => s.name !== name);
+    renderDutyList();
+    toast('移除处理中...', 'info');
+    try {
+        await api('POST', '/admin/remove', { date, name, record_id: recordId });
+        toast('已移除 ' + name, 'success');
+        silentRefresh();
+    } catch (e) {
+        d.signups = backup;
+        toast('移除失败: ' + e.message, 'error');
+    }
+    delete PENDING_OPS[pk];
+    renderDutyList();
+}
+
+async function adjustSlots(date, delta) {
+    const cur = DUTY_DATA[date]?.slots || 6;
+    const ns = cur + delta;
+    if (ns < 1) { toast('最少1个', 'warning'); return; }
+    if (ns > 30) { toast('最多30个', 'warning'); return; }
+    if (ns < (DUTY_DATA[date]?.signups?.length || 0)) { toast('不能少于已报名人数', 'warning'); return; }
+    const old = DUTY_DATA[date].slots;
+    DUTY_DATA[date].slots = ns;
+    renderDutyList();
+    toast('名额调整中...', 'info');
+    try {
+        await api('POST', '/admin/slots', { date, slots: ns });
+        toast('名额已调整为 ' + ns, 'success');
+        silentRefresh();
+    } catch (e) {
+        DUTY_DATA[date].slots = old;
+        toast('调整失败: ' + e.message, 'error');
+    }
+    renderDutyList();
+}
+
+async function manualAddDate() {
+    const date = document.getElementById('manualDate').value;
+    const slots = parseInt(document.getElementById('manualSlots').value) || 6;
+    if (!date) { toast('请选择日期', 'warning'); return; }
+    const month = date.substring(0, 7);
+    toast('添加中...', 'info');
+    try {
+        await api('POST', '/admin/dates/add', { month, date, slots });
+        toast('已添加 ' + date, 'success');
+        loadData();
+    } catch (e) { toast('添加失败: ' + e.message, 'error'); }
+}
+
+async function removeDate(date) {
+    const month = date.substring(0, 7);
+    toast('删除中...', 'info');
+    try {
+        await api('POST', '/admin/dates/remove', { month, date });
+        toast('已删除 ' + date, 'success');
+        loadData();
+    } catch (e) { toast('删除失败: ' + e.message, 'error'); }
+}
+
+async function regenerateMonth() {
+    toast('重新生成中...', 'info');
+    try {
+        const result = await api('POST', '/admin/dates/regenerate', { month: mStr() });
+        toast('已重新生成 ' + result.dates.length + ' 个日期', 'success');
+        loadData();
+    } catch (e) { toast('重新生成失败: ' + e.message, 'error'); }
+}
+
+async function diagnoseFields() {
+    const el = document.getElementById('diagnoseResult');
+    el.style.display = 'block';
+    el.innerHTML = '<div class="spinner"></div>正在获取表格字段...';
+    try {
+        const data = await api('GET', '/admin/table-fields');
+        let html = '<div style="margin-bottom:8px"><strong>当前配置：</strong></div>';
+        html += '<table style="width:100%;border-collapse:collapse;margin-bottom:12px"><tr style="background:#e8ecf4"><th style="padding:4px 8px;text-align:left">配置项</th><th style="padding:4px 8px;text-align:left">值</th></tr>';
+        for (const [k, v] of Object.entries(data.currentConfig)) {
+            html += '<tr><td style="padding:4px 8px;border-bottom:1px solid #eee">' + k + '</td><td style="padding:4px 8px;border-bottom:1px solid #eee;font-weight:bold;color:#4a6cf7">' + v + '</td></tr>';
+        }
+        html += '</table>';
+        html += '<div style="margin-bottom:8px"><strong>报名记录表字段：</strong></div>';
+        html += '<table style="width:100%;border-collapse:collapse;margin-bottom:12px"><tr style="background:#e8ecf4"><th style="padding:4px 8px;text-align:left">字段名</th><th style="padding:4px 8px;text-align:left">类型</th></tr>';
+        if (data.signupTableFields.length === 0) {
+            html += '<tr><td colspan="2" style="padding:4px 8px;color:#999">获取失败或无权限</td></tr>';
+        } else {
+            for (const f of data.signupTableFields) {
+                const match = f.field_name === data.currentConfig.FIELD_DATE || f.field_name === data.currentConfig.FIELD_NAME || f.field_name === data.currentConfig.FIELD_MONTH || f.field_name === data.currentConfig.FIELD_SIGNUP_TIME;
+                html += '<tr><td style="padding:4px 8px;border-bottom:1px solid #eee;' + (match ? 'color:#2e7d32;font-weight:bold' : 'color:#c62828') + '">' + f.field_name + (match ? ' ✓' : ' ✗') + '</td><td style="padding:4px 8px;border-bottom:1px solid #eee">' + f.field_type + '</td></tr>';
+            }
+        }
+        html += '</table>';
+        html += '<div style="margin-bottom:8px"><strong>名额配置表字段：</strong></div>';
+        html += '<table style="width:100%;border-collapse:collapse"><tr style="background:#e8ecf4"><th style="padding:4px 8px;text-align:left">字段名</th><th style="padding:4px 8px;text-align:left">类型</th></tr>';
+        if (data.configTableFields.length === 0) {
+            html += '<tr><td colspan="2" style="padding:4px 8px;color:#999">获取失败或无权限</td></tr>';
+        } else {
+            for (const f of data.configTableFields) {
+                const match = f.field_name === data.currentConfig.FIELD_DATE || f.field_name === data.currentConfig.FIELD_MONTH || f.field_name === data.currentConfig.FIELD_SLOTS;
+                html += '<tr><td style="padding:4px 8px;border-bottom:1px solid #eee;' + (match ? 'color:#2e7d32;font-weight:bold' : 'color:#c62828') + '">' + f.field_name + (match ? ' ✓' : ' ✗') + '</td><td style="padding:4px 8px;border-bottom:1px solid #eee">' + f.field_type + '</td></tr>';
+            }
+        }
+        html += '</table>';
+        html += '<div style="margin-top:8px;color:#666;font-size:11px">绿色 ✓ = 已匹配 · 红色 ✗ = 不匹配，请修改 Netlify 环境变量中对应 FIELD_* 配置</div>';
+        el.innerHTML = html;
+    } catch (e) { el.innerHTML = '<div style="color:#c62828">诊断失败: ' + e.message + '</div>'; }
+}
+
+async function savePlatformTime() {
+    const start = document.getElementById('platStart').value;
+    const end = document.getElementById('platEnd').value;
+    if (!start || !end) { toast('请设置完整的时间', 'warning'); return; }
+    toast('Netlify 版平台时间需通过环境变量设置，当前仅作参考', 'warning');
+    PLATFORM_START = start;
+    PLATFORM_END = end;
+    PLATFORM_OPEN = isPlatformOpenNow();
+    renderApp();
+}
+
+function isPlatformOpenNow() {
+    if (!PLATFORM_START || !PLATFORM_END) return true;
+    const now = new Date();
+    return now >= new Date(PLATFORM_START) && now <= new Date(PLATFORM_END);
+}
+
+async function silentRefresh() {
+    try {
+        const d = await api('GET', '/duty/' + mStr());
+        DATES = d.dates || [];
+        DUTY_DATA = d.data || {};
+        renderDutyList();
+    } catch (e) {}
+}
+
+function handleSlotClick(date, idx) {
+    if (!USER) return;
+    const d = DUTY_DATA[date];
+    if (!d) return;
+    const s = d.signups[idx];
+    if (s) {
+        if (s.name === USER.name) return cancelSelf(date);
+        if (USER.isAdmin) return adminRemove(date, s.name, s.record_id);
+        return;
+    }
+    signup(date);
+}
+
+function renderDutyList() {
+    const list = document.getElementById('dutyList');
+    if (!list) return;
+    if (LOADING) { list.innerHTML = '<div class="loading-box"><div class="spinner"></div>加载中...</div>'; return; }
+    if (!DUTY_DATA) { list.innerHTML = ''; return; }
+    let html = '', totalS = 0, totalF = 0;
+    DATES.forEach(date => {
+        const d = DUTY_DATA[date];
+        if (!d) return;
+        const past = isPast(date), today = isToday(date), filled = d.signups.length, remain = d.slots - filled;
+        totalS += d.slots;
+        totalF += filled;
+        let sc = 'available', st = '剩余 ' + remain + ' 名额';
+        if (past) { sc = 'past'; st = '已结束'; } else if (remain <= 0) { sc = 'full'; st = '已满员'; }
+        const dto = new Date(date + 'T00:00:00+08:00');
+        const dayN = dto.getDate(), monN = dto.getMonth() + 1;
+        const weekNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+        const wd = weekNames[dto.getDay()];
+        let adj = '';
+        if (USER.isAdmin) {
+            adj = '<div class="slot-adjuster show">' +
+                '<button onclick="event.stopPropagation();adjustSlots(\'' + date + '\',-1)">−</button>' +
+                '<span>' + d.slots + ' 名额</span>' +
+                '<button onclick="event.stopPropagation();adjustSlots(\'' + date + '\',1)">+</button>' +
+                '<button class="btn-sm danger" style="margin-left:4px;font-size:11px;padding:2px 6px" onclick="event.stopPropagation();removeDate(\'' + date + '\')">×</button></div>';
+        }
+        html += '<div class="duty-card"><div class="card-header"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+            '<span class="date-title">' + monN + '月' + dayN + '日<span class="weekday">' + wd + '</span>' + (today ? '<span class="today-mark">今天</span>' : '') + '</span>' +
+            '<span class="status-badge ' + sc + '">' + st + '</span>' + adj + '</div></div><div class="slots-grid">';
+        for (let i = 0; i < d.slots; i++) {
+            const s = d.signups[i] || null;
+            if (s) {
+                const self = s.name === USER.name, canC = self || USER.isAdmin, cc = colorCls(s.name);
+                html += '<div class="slot-item' + (s._pending ? ' saving' : '') + '" onclick="handleSlotClick(\'' + date + '\',' + i + ')">' +
+                    '<div class="avatar filled ' + (self ? 'self ' : '') + cc + '">' + s.name.charAt(0) +
+                    (s._pending ? '<span class="saving-badge">⏳</span>' : '') +
+                    '<span class="cancel-mark ' + (canC ? 'can-cancel' : '') + '">×</span></div>' +
+                    '<span class="name ' + (self ? 'self-name' : '') + '">' + s.name + '</span></div>';
+            } else {
+                const dis = past && !USER.isAdmin;
+                html += '<div class="slot-item ' + (dis ? 'disabled' : '') + '" onclick="' + (dis ? '' : 'handleSlotClick(\'' + date + '\',' + i + ')') + '">' +
+                    '<div class="avatar ' + (past ? 'past-empty' : 'empty') + '">+</div>' +
+                    '<span class="name empty-name">' + (past ? '—' : '空位') + '</span></div>';
+            }
+        }
+        html += '</div></div>';
+    });
+    if (!DATES.length) html = '<div style="text-align:center;padding:40px;color:#999">该月没有值班日期</div>';
+    list.innerHTML = html;
+    document.getElementById('statDates').textContent = DATES.length;
+    document.getElementById('statTotal').textContent = totalS;
+    document.getElementById('statRemaining').textContent = totalS - totalF;
+    const tags = document.getElementById('dateTags');
+    if (tags && USER.isAdmin) {
+        tags.innerHTML = DATES.map(d => {
+            const parts = d.split('-');
+            return '<span style="background:#f0f4ff;padding:2px 8px;border-radius:4px;cursor:pointer" title="点击删除" onclick="removeDate(\'' + d + '\')">' + parts[1] + '/' + parts[2] + ' ×</span>';
+        }).join('');
+    }
+}
+
+async function doLogout() {
+    try { await api('POST', '/auth/logout'); } catch (e) {}
+    USER = null;
+    DUTY_DATA = null;
+    DATES = [];
+    renderLoginPage();
+}
+
+async function initApp() {
+    try {
+        const cfg = await api('GET', '/config');
+        PLATFORM_START = cfg.platformStartTime || '';
+        PLATFORM_END = cfg.platformEndTime || '';
+        PLATFORM_OPEN = isPlatformOpenNow();
+    } catch (e) {}
+    renderApp();
+}
+
+async function init() {
+    try {
+        const data = await api('GET', '/auth/me');
+        USER = data.user;
+        initApp();
+    } catch (e) { renderLoginPage(); }
+}
+
+init();
+</script>
+</body>
+</html>
